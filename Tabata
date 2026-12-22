@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tabata">
+<meta name="theme-color" content="#121216">
+<title>Tabata</title>
+<style>
+:root { --bg1:#1c1c22; --bg2:#121216; --fg:#fff; }
+body.prep { --bg1:#ffd36b; --bg2:#f7a531; --fg:#6b3b00; }
+body.work { --bg1:#62e6a3; --bg2:#4ccb85; --fg:#1f5a3c; }
+body.rest { --bg1:#ff6a55; --bg2:#ef1655; --fg:#5c0f1f; }
+body.done { --bg1:#6aa8ff; --bg2:#3d6ee8; --fg:#10275c; }
+{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html { background:#121216; }
+body {
+min-height:100vh; color:var(--fg);
+background:linear-gradient(160deg,#1c1c22,#121216);
+font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+-webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation;
+}
+button { font:inherit; color:inherit; border:none; background:none; cursor:pointer; }
+.hidden { display:none !important; }
+/* ---------- SETTINGS ---------- /
+#settings { max-width:440px; margin:0 auto;
+padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 120px); }
+.head { display:flex; align-items:center; justify-content:space-between; margin:8px 4px 10px; }
+.head h1 { font-size:2rem; font-weight:800; letter-spacing:1px; }
+.pill { padding:8px 16px; border-radius:20px; background:rgba(255,255,255,.14); font-weight:700; font-size:.9rem; }
+.section { font-size:.78rem; font-weight:700; letter-spacing:1px; opacity:.5; margin:18px 6px 8px; text-transform:uppercase; }
+.row { display:flex; align-items:center; justify-content:space-between; gap:8px;
+background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1);
+border-radius:18px; padding:12px 12px 12px 18px; margin-bottom:10px; }
+.lbl span { display:block; font-size:1.15rem; font-weight:600; }
+.lbl small { display:block; font-size:.78rem; opacity:.5; margin-top:2px; }
+.stp { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+.stp button { width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.14);
+font-size:1.8rem; display:flex; align-items:center; justify-content:center; }
+.stp button:active { background:rgba(255,255,255,.35); }
+.stp .v { min-width:70px; text-align:center; font-size:1.55rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.seg { display:flex; background:rgba(255,255,255,.07); border-radius:16px; padding:4px; gap:4px; }
+.seg button { flex:1; padding:12px 6px; border-radius:12px; font-weight:600; font-size:.95rem; opacity:.55; }
+.seg button.on { background:rgba(255,255,255,.18); opacity:1; }
+.seg small { display:block; font-size:.75rem; opacity:.7; font-weight:500; margin-top:3px; }
+.total { text-align:center; margin-top:18px; opacity:.7; font-size:1.05rem; }
+.startbar { position:fixed; left:0; right:0; bottom:0;
+padding:20px 16px calc(env(safe-area-inset-bottom) + 14px);
+background:linear-gradient(transparent,#121216 40%); }
+#startBtn { display:block; width:100%; max-width:440px; margin:0 auto; padding:20px; border-radius:20px;
+background:linear-gradient(160deg,#62e6a3,#3fbf78); color:#123d28;
+font-size:1.4rem; font-weight:800; letter-spacing:2px; }
+/* ---------- TIMER ---------- /
+#timer { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center;
+background:linear-gradient(160deg,var(--bg1),var(--bg2));
+padding:calc(env(safe-area-inset-top) + 6px) 18px calc(env(safe-area-inset-bottom) + 18px); }
+.inner { width:100%; max-width:480px; height:100%; display:flex; flex-direction:column; align-items:center; }
+.tbar { width:100%; position:relative; display:flex; align-items:center; justify-content:center; height:50px; }
+#closeBtn { position:absolute; left:0; width:40px; height:40px; border-radius:50%;
+background:rgba(0,0,0,.1); font-size:1.1rem; font-weight:700; }
+#title { font-size:1.6rem; font-weight:700; }
+.cards { width:100%; margin-top:8px; }
+.card { display:flex; justify-content:space-between; align-items:center;
+border:1.5px solid rgba(255,255,255,.35); border-radius:18px; padding:16px 18px; margin-bottom:8px; }
+.card > span { font-size:1.2rem; font-weight:600; }
+.dots { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:65%; }
+.dot { width:17px; height:17px; border-radius:50%; background:currentColor; opacity:.2; transition:opacity .3s; }
+.dot.on { opacity:1; }
+.ringwrap { position:relative; width:min(82vw,40vh); aspect-ratio:1; margin:auto 0; }
+.ringwrap svg { width:100%; height:100%; transform:rotate(-90deg); }
+.track { stroke:currentColor; stroke-opacity:.12; }
+.prog { stroke:currentColor; }
+.center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+#plabel { font-size:1.1rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; }
+#time { font-size:min(19vw,9vh); font-weight:800; line-height:1.05; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+#totalLeft { display:flex; align-items:center; gap:6px; font-size:1.4rem; font-weight:600; font-variant-numeric:tabular-nums; }
+.next { text-align:center; min-height:96px; display:flex; flex-direction:column; justify-content:center; }
+#nextLbl { font-size:1rem; font-weight:700; opacity:.6; text-transform:uppercase; }
+#nextName { font-size:2.2rem; font-weight:800; text-transform:uppercase; }
+#nextSub { font-size:1rem; font-weight:600; opacity:.7; }
+body.rest #nextName, body.prep #nextName { opacity:.6; }
+.ctrls { display:flex; align-items:center; justify-content:space-between; width:100%; max-width:330px; margin-top:12px; }
+.side { width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,.12); display:flex; align-items:center; justify-content:center; }
+.side:active { background:rgba(0,0,0,.25); }
+.main { width:110px; height:110px; border-radius:50%; background:var(--fg); color:var(--bg1);
+display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(0,0,0,.2); }
+.main:active { transform:scale(.96); }
+</style>
+</head>
+<body>
+<!-- SETTINGS -->
+<div id="settings">
+<div class="head"><h1>TABATA</h1><button class="pill" id="langBtn">DA</button></div>
+<div id="rows"></div>
+<div class="total" id="total"></div>
+<div class="startbar"><button id="startBtn">START</button></div>
+</div>
+<!-- TIMER -->
+<div id="timer" class="hidden">
+<div class="inner">
+<div class="tbar"><button id="closeBtn">✕</button><div id="title"></div></div>
+<div class="cards">
+<div class="card"><span id="exLbl"></span><div class="dots" id="exDots"></div></div>
+<div class="card"><span id="setLbl"></span><div class="dots" id="setDots"></div></div>
+</div>
+<div class="ringwrap">
+<svg viewBox="0 0 100 100">
+<circle class="track" cx="50" cy="50" r="47" fill="none" stroke-width="2.2"/>
+<circle class="prog" id="prog" cx="50" cy="50" r="47" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
+<div class="center">
+<div id="plabel"></div>
+<div id="time">00:00</div>
+<div id="totalLeft">
+<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5h4"/></svg>
+<span id="totalLeftTxt"></span>
+</div>
+</div>
+</div>
+<div class="next"><div id="nextLbl"></div><div id="nextName"></div><div id="nextSub"></div></div>
+<div class="ctrls">
+<button class="side" id="muteBtn"></button>
+<button class="main" id="mainBtn"></button>
+<button class="side" id="skipBtn">
+<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5l11 7-11 7z"/><path d="M19 5v14"/></svg>
+</button>
+</div>
+</div>
+</div>
+<script>
+// ---------- Texts ----------
+const T = {
+en: { structure:'Workout', times:'Times', order:'Order', exercises:'Exercises', sets:'Sets',
+prep:'Prepare', work:'Work', rest:'Rest', longRest:'Long rest',
+circuit:'Circuit', circuitSub:'A B C → A B C', straight:'Straight sets', straightSub:'A A A → B B B',
+hRestC:'Between exercises', hRestS:'Between sets', hLongC:'After each full round', hLongS:'Between exercises',
+hOff:'Off = normal rest', hPrep:'Before the first exercise', off:'Off', total:'Total time', start:'START',
+getReady:'Get ready', exercise:'Exercise', set:'Set', upNext:'Up next:',
+done:'Done!', greatWork:'Great work!', endQ:'End workout?' },
+da: { structure:'Træning', times:'Tider', order:'Rækkefølge', exercises:'Øvelser', sets:'Runder',
+prep:'Forberedelse', work:'Arbejde', rest:'Hvil', longRest:'Lang pause',
+circuit:'Cirkel', circuitSub:'A B C → A B C', straight:'Øvelse for øvelse', straightSub:'A A A → B B B',
+hRestC:'Mellem øvelser', hRestS:'Mellem runder', hLongC:'Efter hver hel runde', hLongS:'Mellem øvelser',
+hOff:'Fra = normal hvil', hPrep:'Før første øvelse', off:'Fra', total:'Samlet tid', start:'START',
+getReady:'Gør klar', exercise:'Øvelse', set:'Runde', upNext:'Op næste:',
+done:'Færdig!', greatWork:'Godt arbejde!', endQ:'Afslut træningen?' }
+};
+// ---------- Settings ----------
+const CFG = [
+{ k:'exercises', sec:'structure', type:'n', min:1, max:12, step:1, def:3 },
+{ k:'sets', sec:'structure', type:'n', min:1, max:12, step:1, def:5 },
+{ k:'prep', sec:'times', type:'t', min:0, max:300, step:5, def:10 },
+{ k:'work', sec:'times', type:'t', min:5, max:600, step:5, def:45 },
+{ k:'rest', sec:'times', type:'t', min:0, max:600, step:5, def:60 },
+{ k:'longRest', sec:'times', type:'t', min:0, max:900, step:15, def:120 },
+];
+let S = { order:'circuit', lang:'en', muted:false };
+CFG.forEach(c => S[c.k] = c.def);
+try { Object.assign(S, JSON.parse(localStorage.getItem('tabata') || '{}')); } catch (e) {}
+const save = () => localStorage.setItem('tabata', JSON.stringify(S));
+const t = k => T[S.lang][k];
+const $ = id => document.getElementById(id);
+const fmt = s => { s = Math.max(0, Math.round(s));
+const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const fmt2 = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+function hint(k) {
+const c = S.order === 'circuit';
+if (k === 'prep') return t('hPrep');
+if (k === 'rest') return c ? t('hRestC') : t('hRestS');
+if (k === 'longRest') return (c ? t('hLongC') : t('hLongS')) + ' · ' + t('hOff');
+return '';
+}
+// Press = one step, hold = repeat fast
+function hold(btn, fn) {
+let to, iv;
+const end = () => { clearTimeout(to); clearInterval(iv); };
+btn.addEventListener('pointerdown', e => { e.preventDefault(); fn(); to = setTimeout(() => iv = setInterval(fn, 90), 450); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(x => btn.addEventListener(x, end));
+btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+function renderSettings() {
+document.documentElement.lang = S.lang;
+$('langBtn').textContent = S.lang === 'en' ? 'DA' : 'EN';
+$('startBtn').textContent = t('start');
+const box = $('rows'); box.innerHTML = '';
+let cur = '';
+CFG.forEach(c => {
+if (c.sec !== cur) { cur = c.sec; box.insertAdjacentHTML('beforeend', `<div class="section">${t(c.sec)}</div>`); }
+const row = document.createElement('div'); row.className = 'row';
+const h = hint(c.k);
+row.innerHTML = `<div class="lbl"><span>${t(c.k)}</span>${h ? `<small>${h}</small>` : ''}</div>
+<div class="stp"><button>−</button><div class="v"></div><button>+</button></div>`;
+const [minus, plus] = row.querySelectorAll('button');
+const v = row.querySelector('.v');
+const show = () => v.textContent = c.type === 't' ? (S[c.k] === 0 ? t('off') : fmt(S[c.k])) : S[c.k];
+const change = d => { S[c.k] = Math.min(c.max, Math.max(c.min, S[c.k] + d * c.step)); show(); save(); updateTotal(); };
+hold(minus, () => change(-1)); hold(plus, () => change(1));
+show(); box.appendChild(row);
+if (c.k === 'sets') { // order selector right after the structure section
+box.insertAdjacentHTML('beforeend', `<div class="section">${t('order')}</div>
+<div class="seg">
+<button data-o="circuit" class="${S.order === 'circuit' ? 'on' : ''}">${t('circuit')}<small>${t('circuitSub')}</small></button>
+<button data-o="straight" class="${S.order === 'straight' ? 'on' : ''}">${t('straight')}<small>${t('straightSub')}</small></button>
+</div>`);
+box.querySelectorAll('.seg button').forEach(b => b.onclick = () => { S.order = b.dataset.o; save(); renderSettings(); });
+}
+});
+updateTotal();
+}
+function updateTotal() { $('total').textContent = t('total') + ': ' + fmt(build().reduce((a, p) => a + p.secs, 0)); }
+$('langBtn').onclick = () => { S.lang = S.lang === 'en' ? 'da' : 'en'; save(); renderSettings(); };
+// ---------- Build the workout ----------
+function build() {
+const order = [];
+if (S.order === 'circuit') { for (let s = 1; s <= S.sets; s++) for (let e = 1; e <= S.exercises; e++) order.push({ ex:e, set:s }); }
+else { for (let e = 1; e <= S.exercises; e++) for (let s = 1; s <= S.sets; s++) order.push({ ex:e, set:s }); }
+const P = [];
+if (S.prep > 0) P.push({ type:'prep', secs:S.prep, ex:0, set:0, next:order[0] });
+order.forEach((w, i) => {
+P.push({ type:'work', secs:S.work, ex:w.ex, set:w.set });
+const n = order[i + 1]; if (!n) return;
+const boundary = S.order === 'circuit' ? n.set !== w.set : n.ex !== w.ex;
+const isLong = boundary && S.longRest > 0;
+const secs = isLong ? S.longRest : S.rest;
+if (secs > 0) P.push({ type:'rest', secs, ex:w.ex, set:w.set, next:n, long:isLong });
+});
+return P;
+}
+// ---------- Audio (mixes with Spotify / radio) ----------
+let ctx = null;
+function initAudio() {
+if ('audioSession' in navigator) { try { navigator.audioSession.type = 'ambient'; } catch (e) {} }
+if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+if (ctx.state === 'suspended') ctx.resume();
+}
+function beep(freq = 880, dur = 0.15, vol = 0.7) {
+if (!ctx || S.muted) return;
+const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+o.type = 'square'; o.frequency.value = freq;
+g.gain.setValueAtTime(0.0001, now);
+g.gain.exponentialRampToValueAtTime(vol * 0.3, now + 0.01);
+g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+o.connect(g).connect(ctx.destination);
+o.start(now); o.stop(now + dur + 0.05);
+}
+// ---------- Keep screen awake ----------
+let wakeLock = null;
+async function requestWakeLock() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+function releaseWakeLock() { if (wakeLock) { wakeLock.release(); wakeLock = null; } }
+document.addEventListener('visibilitychange', () => {
+if (document.visibilityState === 'visible' && running) { requestWakeLock(); if (ctx) ctx.resume(); }
+});
+// ---------- Icons ----------
+const IC = {
+pause: '<svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>',
+play: '<svg viewBox="0 0 24 24" width="46" height="46" fill="currentColor"><path d="M7.5 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72L9 3.64a1 1 0 0 0-1.5.86z"/></svg>',
+check: '<svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+sound: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>',
+muted: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>'
+};
+const setMuteIcon = () => $('muteBtn').innerHTML = S.muted ? IC.muted : IC.sound;
+$('muteBtn').onclick = () => { S.muted = !S.muted; save(); setMuteIcon(); };
+// ---------- Timer ----------
+const C = 2 * Math.PI * 47;
+$('prog').style.strokeDasharray = C;
+let P = [], suffix = [], idx = 0, phaseEnd = 0, remainPaused = 0;
+let running = false, paused = false, isDone = false, iv = null, lastSec = null;
+const pname = p => p.type === 'prep' ? t('getReady') : p.type === 'work' ? t('work') : p.long ? t('longRest') : t('rest');
+const setDots = (el, n) => [...el.children].forEach((d, i) => d.classList.toggle('on', i < n));
+const setRing = frac => $('prog').style.strokeDashoffset = C * (1 - Math.min(1, Math.max(0, frac)));
+const setMainIcon = () => $('mainBtn').innerHTML = isDone ? IC.check : paused ? IC.play : IC.pause;
+function start() {
+initAudio();
+P = build(); if (!P.length) return;
+suffix = []; let acc = 0;
+for (let i = P.length - 1; i >= 0; i--) { suffix[i] = acc; acc += P[i].secs; }
+idx = 0; running = true; paused = false; isDone = false;
+$('exLbl').textContent = t('exercise'); $('setLbl').textContent = t('set');
+$('exDots').innerHTML = '<i class="dot"></i>'.repeat(S.exercises);
+$('setDots').innerHTML = '<i class="dot"></i>'.repeat(S.sets);
+$('totalLeft').style.visibility = 'visible';
+$('settings').classList.add('hidden'); $('timer').classList.remove('hidden');
+enter(Date.now());
+setMainIcon(); setMuteIcon();
+iv = setInterval(tick, 50); tick();
+requestWakeLock();
+}
+function enter(t0) {
+const p = P[idx];
+phaseEnd = t0 + p.secs * 1000; lastSec = null;
+document.body.className = p.type;
+$('title').textContent = pname(p);
+$('plabel').textContent = pname(p);
+setDots($('exDots'), p.ex); setDots($('setDots'), p.set);
+if (p.type === 'work') {
+$('nextLbl').textContent = '';
+$('nextName').textContent = t('exercise') + ' ' + p.ex;
+$('nextSub').textContent = t('set') + ' ' + p.set + ' / ' + S.sets;
+} else {
+$('nextLbl').textContent = t('upNext');
+$('nextName').textContent = t('exercise') + ' ' + p.next.ex;
+$('nextSub').textContent = t('set') + ' ' + p.next.set + ' / ' + S.sets;
+}
+if (Date.now() - t0 < 1000) { // don't beep for phases missed while phone was asleep
+if (p.type === 'work') beep(1320, 0.5); // high = GO
+if (p.type === 'rest') beep(520, 0.5); // low = rest
+}
+}
+function render(rem) {
+const p = P[idx], sec = Math.ceil(rem / 1000);
+if (sec !== lastSec) {
+lastSec = sec;
+$('time').textContent = fmt2(sec);
+$('totalLeftTxt').textContent = fmt(sec + suffix[idx]);
+if (!paused && sec >= 1 && sec <= 3) beep(880, 0.12); // 3-2-1
+}
+setRing(1 - rem / (p.secs * 1000));
+}
+function tick() {
+if (!running || paused) return;
+const now = Date.now();
+while (now >= phaseEnd) {
+idx++;
+if (idx >= P.length) { finish(); return; }
+enter(phaseEnd);
+}
+render(phaseEnd - now);
+}
+function mainPress() {
+if (isDone) { backToSettings(); return; }
+if (!running) return;
+initAudio();
+if (!paused) { paused = true; remainPaused = phaseEnd - Date.now(); }
+else { paused = false; phaseEnd = Date.now() + remainPaused; }
+setMainIcon();
+}
+function skip() {
+if (!running) return;
+initAudio();
+idx++;
+if (idx >= P.length) { finish(); return; }
+enter(Date.now());
+if (paused) { remainPaused = P[idx].secs * 1000; render(remainPaused); }
+}
+function finish() {
+running = false; paused = false; isDone = true;
+clearInterval(iv);
+document.body.className = 'done';
+$('title').textContent = t('done'); $('plabel').textContent = t('done');
+$('time').textContent = fmt2(suffix[0] + P[0].secs);
+$('totalLeft').style.visibility = 'hidden';
+$('nextLbl').textContent = ''; $('nextName').textContent = t('greatWork'); $('nextSub').textContent = '';
+setDots($('exDots'), S.exercises); setDots($('setDots'), S.sets);
+setRing(1); setMainIcon();
+[0, 250, 500].forEach(d => setTimeout(() => beep(1320, 0.2), d));
+releaseWakeLock();
+}
+function backToSettings() {
+running = false; paused = false; isDone = false;
+clearInterval(iv); releaseWakeLock();
+document.body.className = '';
+$('timer').classList.add('hidden'); $('settings').classList.remove('hidden');
+}
+$('startBtn').onclick = start;
+$('mainBtn').onclick = mainPress;
+$('skipBtn').onclick = skip;
+$('closeBtn').onclick = () => { if (running && !confirm(t('endQ'))) return; backToSettings(); };
+renderSettings();
+</script>
+</body>
+</html>
