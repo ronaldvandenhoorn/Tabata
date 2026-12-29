@@ -25,17 +25,19 @@
     .hero p{color:#a8b7c1;margin:6px 0 0;font-size:.95rem}
     .section{margin:24px 3px 10px;font-size:.75rem;letter-spacing:.16em;font-weight:850;color:#8295a6;display:flex;justify-content:space-between;align-items:center}
     .days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-    .days button{padding:12px 8px;background:#161e27;border:1px solid #2b3743;border-radius:14px;font-weight:850;letter-spacing:.06em;transition:all .15s}
+    .days button{padding:12px 6px;background:#161e27;border:1px solid #2b3743;border-radius:14px;font-weight:850;letter-spacing:.04em;font-size:.88rem;transition:all .15s}
     .days button.active{background:#254337;border-color:#a5ff65;color:#b7ff86}
+    .days button .done-mark{color:#a5ff65;font-weight:950;margin-left:3px}
     .ex-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
-    .ex-item{display:flex;align-items:center;gap:8px;background:#161e27;border:1px solid #2b3743;border-radius:14px;padding:8px 10px 8px 12px}
+    .ex-item{display:flex;align-items:center;gap:8px;background:#161e27;border:1px solid #2b3743;border-radius:14px;padding:8px 10px 8px 12px;transition:opacity .2s}
     .ex-item span.num{color:#8295a6;font-weight:900;font-size:.85rem;min-width:18px}
     .ex-item input.name-in{flex:1;background:transparent;border:0;color:#f3f7fb;font-size:.95rem;font-weight:600;padding:4px 0;min-width:0}
     .ex-item input::placeholder{color:#5a6b7a;font-weight:500}
     .kg-box{display:flex;align-items:center;background:#0f151c;border:1px solid #2b3743;border-radius:10px;padding:4px 8px;gap:3px;flex-shrink:0}
-    .kg-box input{width:42px;background:transparent;border:0;color:#a5ff65;font-weight:800;font-size:.92rem;text-align:right;padding:2px 0}
+    .kg-box input{width:44px;background:transparent;border:0;color:#a5ff65;font-weight:800;font-size:.92rem;text-align:right;padding:2px 0}
     .kg-box span{color:#8295a6;font-size:.75rem;font-weight:800}
-    .ex-item.bonus{border-color:#ffd16666;background:linear-gradient(90deg,#161e27,#26241a)}
+    .ex-item.bonus{border-color:#ffd16655;background:linear-gradient(90deg,#161e27,#242118)}
+    .ex-item.bonus.standby{opacity:.62}
     .ex-item.bonus span.num{color:#ffd166}
     .bonus-badge{background:#ffd16622;color:#ffd166;border:1px solid #ffd16655;padding:3px 9px;border-radius:20px;font-size:.7rem;letter-spacing:.08em;font-weight:900}
     .row{background:#161e27;border:1px solid #2b3743;border-radius:17px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
@@ -59,26 +61,30 @@
     .timer-head{width:100%;display:flex;align-items:center;justify-content:space-between}
     .timer-head button,.control{background:#27313b;border-radius:50%;width:48px;height:48px;font-size:1.25rem;flex-shrink:0}
     .phase{font-size:1.3rem;font-weight:950;letter-spacing:.12em;color:var(--accent)}
-    .stats{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 10px}
-    .stat{background:#ffffff0d;border:1px solid #ffffff25;border-radius:17px;padding:12px;text-align:center}
+    .stats{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 8px}
+    .stat{background:#ffffff0d;border:1px solid #ffffff25;border-radius:17px;padding:11px;text-align:center}
     .stat small{color:#acb8c4;font-size:.72rem;letter-spacing:.12em}
     .stat strong{display:block;font-size:1.45rem;margin-top:3px}
-    .active-ex{font-size:1.35rem;font-weight:900;color:#fff;text-align:center;margin:4px 0 8px;min-height:1.6em;letter-spacing:.02em}
+    .active-ex-wrap{display:flex;flex-direction:column;align-items:center;margin:2px 0 6px;min-height:54px;justify-content:center}
+    .active-ex{font-size:1.32rem;font-weight:900;color:#fff;text-align:center;letter-spacing:.02em}
     .active-ex .kg-tag{color:var(--accent);font-weight:900}
-    .ring{position:relative;width:min(76vw,320px,36dvh);aspect-ratio:1;margin:auto 0;flex-shrink:0;cursor:pointer}
+    .kg-adjust{display:flex;align-items:center;gap:8px;margin-top:6px}
+    .kg-adjust button{background:#ffffff14;border:1px solid #ffffff28;color:#f3f7fb;border-radius:20px;padding:4px 12px;font-size:.78rem;font-weight:850;letter-spacing:.04em}
+    .kg-adjust button:active{background:var(--accent);color:#111b17}
+    .ring{position:relative;width:min(74vw,305px,35dvh);aspect-ratio:1;margin:auto 0;flex-shrink:0;cursor:pointer}
     .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
     .track{stroke:#ffffff1d}
     .progress{stroke:var(--accent);transition:stroke-dashoffset .08s linear}
     .center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
     .center small{color:#c0cbd2;letter-spacing:.14em;font-weight:800}
-    .clock{font-size:clamp(3.3rem,14vw,5.8rem);font-weight:950;letter-spacing:-.07em;line-height:1.2}
-    .remaining{font-size:.9rem;color:#c4d1dc}
-    .next{text-align:center;min-height:74px;margin:8px 0}
+    .clock{font-size:clamp(3.2rem,14vw,5.6rem);font-weight:950;letter-spacing:-.07em;line-height:1.18}
+    .remaining{font-size:.88rem;color:#c4d1dc}
+    .next{text-align:center;min-height:68px;margin:6px 0}
     .next small{color:#a2b2bf;font-weight:800;letter-spacing:.12em}
-    .next strong{display:block;font-size:1.45rem;margin:4px 0}
-    .next span{color:#b6c5d0;font-size:.95rem}
+    .next strong{display:block;font-size:1.38rem;margin:3px 0}
+    .next span{color:#b6c5d0;font-size:.92rem}
     .controls{width:100%;display:flex;align-items:center;justify-content:center;gap:28px;padding:6px 0}
-    .controls .primary{width:82px;height:82px;background:var(--accent);color:#111b17;border-radius:50%;font-size:2rem;font-weight:900}
+    .controls .primary{width:80px;height:80px;background:var(--accent);color:#111b17;border-radius:50%;font-size:2rem;font-weight:900}
     .control.sound-on{background:#254337;border:2px solid #a5ff65;color:#b7ff86}
     .control.sound-off{background:#3a2930;border:2px solid #ff7b60;color:#ffad9d}
     .control svg{width:24px;height:24px;display:block;margin:auto}
@@ -87,7 +93,7 @@
     .vol-bar span{font-size:.8rem;font-weight:800;color:#a2b2bf;min-width:36px;text-align:right}
     .paused{color:#ffd166;font-weight:900;letter-spacing:.1em;min-height:22px}
     .foot{color:#8294a4;font-size:.75rem;text-align:center;margin-top:10px}
-    @media(max-height:660px){.stats{margin:8px 0}.ring{width:min(58vw,220px,30dvh)}.next{min-height:56px;margin:4px}.controls .primary{width:66px;height:66px}}
+    @media(max-height:660px){.stats{margin:6px 0}.ring{width:min(56vw,210px,29dvh)}.next{min-height:52px;margin:2px}.controls .primary{width:64px;height:64px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
@@ -102,12 +108,12 @@
     </header>
     <div class="hero">
       <strong id="heroTitle">BYG TRÆNINGEN</strong>
-      <p id="heroText">Man / Ons / Fre • 5 faste øvelser & vægt.</p>
+      <p id="heroText">Man / Ons / Fre • 5 faste øvelser (+1 bonus).</p>
     </div>
 
     <div class="section">
       <span id="dayLabel">TRÆNINGSDAG</span>
-      <span id="bonusBadge" class="bonus-badge hidden">+1 BONUS! 🔥</span>
+      <span id="bonusBadge" class="bonus-badge hidden">+1 BONUS AKTIV! 🔥</span>
     </div>
     <div class="days" id="dayTabs"></div>
     <div class="ex-list" id="exList"></div>
@@ -129,7 +135,13 @@
         <div class="stat"><small id="exerciseLabel">ØVELSE</small><strong id="exerciseCount">1 / 5</strong></div>
         <div class="stat"><small id="setLabel">SÆT</small><strong id="setCount">1 / 5</strong></div>
       </div>
-      <div id="activeExName" class="active-ex">Øvelse 1</div>
+      <div class="active-ex-wrap">
+        <div id="activeExName" class="active-ex">Øvelse 1</div>
+        <div id="kgAdjust" class="kg-adjust hidden">
+          <button id="kgMinus" type="button">−2.5 kg</button>
+          <button id="kgPlus" type="button">+2.5 kg</button>
+        </div>
+      </div>
       <div class="ring" id="ringTap" title="Tryk for pause / start">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle class="track" cx="50" cy="50" r="45" fill="none" stroke-width="4"/>
@@ -153,8 +165,8 @@
         <button id="skip" class="control" aria-label="Spring videre" type="button">⏭</button>
       </div>
       <div class="vol-bar">
-        <input id="volSlider" type="range" min="0" max="100" value="90" aria-label="Lydstyrke">
-        <span id="volText">90%</span>
+        <input id="volSlider" type="range" min="0" max="100" value="100" aria-label="Lydstyrke">
+        <span id="volText">100%</span>
       </div>
     </div>
   </section>
@@ -163,9 +175,10 @@
     'use strict';
     const I={
       da:{
-        hero:'BYG TRÆNINGEN',intro:'Man / Ons / Fre • 5 faste øvelser & vægt.',
+        hero:'BYG TRÆNINGEN',intro:'Man / Ons / Fre • 5 faste øvelser (+1 bonus).',
         dayLabel:'TRÆNINGSDAG',days:{mon:'MANDAG',wed:'ONSDAG',fri:'FREDAG'},
-        exPlaceholder:'Øvelse',bonus:'+1 BONUS ØVELSE! 🔥',
+        exPlaceholder:'Øvelse',bonusPlaceholder:'Bonus øvelse (sæt til 6)',
+        bonus:'+1 BONUS AKTIV! 🔥',
         structure:'TRÆNINGSPLAN',times:'TIDER',order:'RÆKKEFØLGE',
         exercises:'Antal øvelser',sets:'Sæt pr. øvelse',prep:'Forberedelse',
         work:'Arbejdstid',rest:'Pause mellem sæt',longRest:'Pause mellem øvelser',
@@ -178,9 +191,10 @@
         end:'Afslut træningen?',off:'Fra',timeLeft:'TILBAGE'
       },
       en:{
-        hero:'BUILD THE WORKOUT',intro:'Mon / Wed / Fri • 5 core exercises & weight.',
+        hero:'BUILD THE WORKOUT',intro:'Mon / Wed / Fri • 5 core exercises (+1 bonus).',
         dayLabel:'WORKOUT DAY',days:{mon:'MONDAY',wed:'WEDNESDAY',fri:'FRIDAY'},
-        exPlaceholder:'Exercise',bonus:'+1 BONUS EXERCISE! 🔥',
+        exPlaceholder:'Exercise',bonusPlaceholder:'Bonus exercise (set count to 6)',
+        bonus:'+1 BONUS ACTIVE! 🔥',
         structure:'WORKOUT PLAN',times:'TIMES',order:'ORDER',
         exercises:'Exercises',sets:'Sets per exercise',prep:'Preparation',
         work:'Work time',rest:'Rest between sets',longRest:'Rest between exercises',
@@ -214,8 +228,9 @@
       order:'straight',
       lang:'da',
       muted:false,
-      volume:0.90,
+      volume:1.0,
       day:defaultDay,
+      lastDoneDay:'',
       routines:{
         mon: emptyDay(),
         wed: emptyDay(),
@@ -226,11 +241,10 @@
 
     let S={...defaults};
     try{
-      const saved=JSON.parse(localStorage.getItem('strength-tabata-v4') || localStorage.getItem('strength-tabata-v3') || '{}');
+      const saved=JSON.parse(localStorage.getItem('strength-tabata-v5') || localStorage.getItem('strength-tabata-v4') || '{}');
       if(saved&&typeof saved==='object'){
         Object.assign(S,saved);
         if(!S.routines) S.routines = defaults.routines;
-        // Migrate v3 string arrays to {name, kg} objects if needed
         for(const d of ['mon','wed','fri']){
           if(!Array.isArray(S.routines[d])) S.routines[d] = emptyDay();
           S.routines[d] = S.routines[d].map(item => typeof item === 'string' ? {name: item, kg: ''} : {name: item?.name || '', kg: item?.kg || ''});
@@ -246,10 +260,10 @@
     if(!['circuit','straight'].includes(S.order))S.order='straight';
     if(!['mon','wed','fri'].includes(S.day))S.day=defaultDay;
     S.muted=Boolean(S.muted);
-    S.volume=Number.isFinite(Number(S.volume))?Math.max(0,Math.min(1,Number(S.volume))):0.90;
+    S.volume=Number.isFinite(Number(S.volume))?Math.max(0,Math.min(1,Number(S.volume))):1.0;
 
     const text=k=>I[S.lang][k];
-    const save=()=>{try{localStorage.setItem('strength-tabata-v4',JSON.stringify(S))}catch{}};
+    const save=()=>{try{localStorage.setItem('strength-tabata-v5',JSON.stringify(S))}catch{}};
     const fmt=n=>{n=Math.max(0,Math.ceil(n));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0')};
 
     function getExInfo(num){
@@ -274,6 +288,12 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = I[S.lang].days[d];
+        if(S.lastDoneDay === d){
+          const chk = document.createElement('span');
+          chk.className = 'done-mark';
+          chk.textContent = '✓';
+          b.append(chk);
+        }
         b.className = S.day === d ? 'active' : '';
         b.onclick = () => { S.day = d; save(); renderExercises(); };
         tabs.append(b);
@@ -282,10 +302,14 @@
       const list = $('exList');
       list.replaceChildren();
       if(!S.routines[S.day]) S.routines[S.day] = emptyDay();
-      for(let i=0; i<S.exercises; i++){
+      // Always show at least 6 rows so Exercise #6 is ready to fill in anytime
+      const visibleRows = Math.max(6, S.exercises);
+      for(let i=0; i<visibleRows; i++){
         if(!S.routines[S.day][i]) S.routines[S.day][i] = {name: '', kg: ''};
+        const isBonus = i >= 5;
+        const isStandby = i >= S.exercises;
         const row = document.createElement('div');
-        row.className = 'ex-item' + (i >= 5 ? ' bonus' : '');
+        row.className = 'ex-item' + (isBonus ? ' bonus' : '') + (isStandby ? ' standby' : '');
 
         const num = document.createElement('span');
         num.className = 'num';
@@ -294,7 +318,7 @@
         const inp = document.createElement('input');
         inp.type = 'text';
         inp.className = 'name-in';
-        inp.placeholder = `${text('exPlaceholder')} ${i+1}` + (i >= 5 ? ' (+1 Bonus)' : '');
+        inp.placeholder = isBonus ? text('bonusPlaceholder') : `${text('exPlaceholder')} ${i+1}`;
         inp.value = S.routines[S.day][i].name || '';
         inp.oninput = (e) => {
           S.routines[S.day][i].name = e.target.value;
@@ -428,10 +452,10 @@
     }
     $('language').onclick=()=>{S.lang=S.lang==='da'?'en':'da';save();renderSettings()};
 
-    // SYNTHETIC WAV GENERATOR FOR RELIABLE iOS HTML5 AUDIO OVER RADIO
+    // HIGH-CONTRAST, LOUD BEEP WAV GENERATOR FOR iOS OVER RADIO
     function makeWav(notes){
       const rate=22050;
-      const totalSec=notes.reduce((m,n)=>Math.max(m,n[2]+n[1]),0)+0.05;
+      const totalSec=notes.reduce((m,n)=>Math.max(m,n[2]+n[1]),0)+0.06;
       const len=Math.floor(rate*totalSec);
       const buf=new ArrayBuffer(44+len*2);
       const v=new DataView(buf);
@@ -446,8 +470,12 @@
         for(const [freq,dur,delay,amp] of notes){
           if(t>=delay&&t<=delay+dur){
             const lt=t-delay;
-            const env=Math.min(1,lt/0.01)*Math.min(1,(dur-lt)/0.02);
-            const w=Math.sin(2*Math.PI*freq*lt)+0.35*Math.sin(4*Math.PI*freq*lt);
+            const env=Math.min(1,lt/0.008)*Math.min(1,(dur-lt)/0.015);
+            // Punchy square-ish wave with strong 2nd & 3rd harmonics to cut through music
+            const s1=Math.sin(2*Math.PI*freq*lt);
+            const s2=0.45*Math.sin(4*Math.PI*freq*lt);
+            const s3=0.25*Math.sin(6*Math.PI*freq*lt);
+            const w=Math.tanh((s1+s2+s3)*1.6);
             sample+=w*amp*env;
           }
         }
@@ -460,13 +488,14 @@
       return 'data:audio/wav;base64,'+btoa(bin);
     }
 
+    // Multi-beep cues for clear distinction without looking at screen
     const SOUNDS={
-      prep: makeWav([[660,0.14,0,0.7],[880,0.18,0.16,0.8]]),
-      count: makeWav([[920,0.14,0,0.85]]),
-      work: makeWav([[1100,0.22,0,0.9],[1480,0.35,0.18,0.95]]),
-      rest: makeWav([[520,0.22,0,0.85],[390,0.35,0.20,0.85]]),
-      done: makeWav([[880,0.16,0,0.85],[1100,0.16,0.18,0.85],[1480,0.40,0.36,0.95]]),
-      test: makeWav([[1050,0.16,0,0.85]])
+      prep:  makeWav([[740,0.14,0,0.95],[740,0.14,0.19,0.95],[980,0.22,0.38,1.0]]),
+      count: makeWav([[980,0.15,0,0.95]]),
+      work:  makeWav([[1180,0.16,0,1.0],[1180,0.16,0.20,1.0],[1580,0.38,0.40,1.0]]),
+      rest:  makeWav([[620,0.20,0,0.95],[440,0.20,0.24,0.95],[330,0.38,0.48,1.0]]),
+      done:  makeWav([[880,0.15,0,0.95],[1100,0.15,0.18,0.95],[1320,0.15,0.36,0.95],[1760,0.45,0.54,1.0]]),
+      test:  makeWav([[1100,0.14,0,0.95],[1400,0.18,0.18,1.0]])
     };
 
     const players={};
@@ -521,7 +550,7 @@
     $('sound').onclick=()=>{
       if(S.muted || S.volume <= 0){
         S.muted = false;
-        if(S.volume <= 0) S.volume = 0.90;
+        if(S.volume <= 0) S.volume = 1.0;
       } else {
         S.muted = true;
       }
@@ -547,13 +576,50 @@
 
     const circumference=2*Math.PI*45;
     $('progress').style.strokeDasharray=circumference;
-    let phases=[],suffix=[],index=0,endAt=0,pausedMs=0,running=false,paused=false,finished=false,interval=null,lastCount=null;
+    let phases=[],suffix=[],index=0,endAt=0,pausedMs=0,running=false,paused=false,finished=false,interval=null,lastCount=null,activeJobEx=1;
     const label=p=>p.kind==='prep'?text('ready'):p.kind==='work'?text('working'):p.long?text('long'):text('resting');
 
     function buttonIcon(){
       $('toggle').textContent=finished?'✓':paused?'▶':'Ⅱ';
       $('toggle').setAttribute('aria-label',paused?'Resume':'Pause');
     }
+
+    function updateActiveExerciseDisplay(){
+      const p = phases[index];
+      if(!p) return;
+      const job = p.kind==='work' ? p : p.next;
+      activeJobEx = job.ex;
+      const info = getExInfo(job.ex);
+
+      const activeEl = $('activeExName');
+      activeEl.replaceChildren(info.title);
+      if(info.kg){
+        const tag = document.createElement('span');
+        tag.className = 'kg-tag';
+        tag.textContent = ` • ${info.kg} kg`;
+        activeEl.append(tag);
+      }
+
+      // Show -2.5 / +2.5 kg adjusters during rest or prep
+      $('kgAdjust').classList.toggle('hidden', p.kind === 'work');
+
+      $('nextTitle').textContent = info.title + (info.kg ? ` (${info.kg} kg)` : '');
+      $('nextDetail').textContent = text('set')+' '+job.set+' / '+S.sets;
+      $('nextLabel').textContent = p.kind==='work'?'':text('next');
+    }
+
+    function adjustLiveKg(delta){
+      const item = S.routines[S.day][activeJobEx - 1];
+      if(!item) return;
+      const current = parseFloat(String(item.kg).replace(',', '.')) || 0;
+      const next = Math.max(0, Math.round((current + delta) * 10) / 10);
+      item.kg = next === 0 ? '' : String(next);
+      save();
+      updateActiveExerciseDisplay();
+    }
+
+    $('kgMinus').onclick = () => adjustLiveKg(-2.5);
+    $('kgPlus').onclick = () => adjustLiveKg(2.5);
 
     function enter(startTime,announce=true){
       const p=phases[index];
@@ -566,19 +632,7 @@
       $('exerciseCount').textContent=job.ex+' / '+S.exercises;
       $('setCount').textContent=job.set+' / '+S.sets;
 
-      const info = getExInfo(job.ex);
-      const activeEl = $('activeExName');
-      activeEl.replaceChildren(info.title);
-      if(info.kg){
-        const tag = document.createElement('span');
-        tag.className = 'kg-tag';
-        tag.textContent = ` • ${info.kg} kg`;
-        activeEl.append(tag);
-      }
-
-      $('nextTitle').textContent = info.title + (info.kg ? ` (${info.kg} kg)` : '');
-      $('nextDetail').textContent = text('set')+' '+job.set+' / '+S.sets;
-      $('nextLabel').textContent = p.kind==='work'?'':text('next');
+      updateActiveExerciseDisplay();
 
       if(announce){
         if(p.kind==='prep')cue('prep');
@@ -596,7 +650,7 @@
       lastCount=sec;
     }
 
-    function tick(){
+    function tick(fromResume=false){
       if(!running||paused)return;
       const now=Date.now();
       let advanced=0;
@@ -605,9 +659,10 @@
         if(index>=phases.length){finish();return}
         enter(endAt,false);
       }
-      if(advanced&&now<endAt&&advanced===1){
+      if(advanced&&now<endAt){
         const p=phases[index];
-        if(now-(endAt-p.secs*1000)<800){
+        // Play catch-up chime if just changed or returning from background radio switch
+        if(advanced===1 || fromResume){
           if(p.kind==='work')cue('work');
           else if(p.kind==='rest')cue('rest');
         }
@@ -631,18 +686,21 @@
       buttonIcon();
       updateSoundUI();
       clearInterval(interval);
-      interval=setInterval(tick,50);
+      interval=setInterval(()=>tick(false),50);
       wakeUp();
     }
 
     function finish(){
       running=false;paused=false;finished=true;
       clearInterval(interval);releaseWake();
+      S.lastDoneDay = S.day;
+      save();
       $('timer').className='timer done';
       $('phase').textContent=text('done');
       $('clock').textContent='00:00';
       $('remaining').textContent='';
       $('activeExName').textContent=text('great');
+      $('kgAdjust').classList.add('hidden');
       $('nextLabel').textContent='';
       $('nextTitle').textContent='';
       $('nextDetail').textContent='';
@@ -659,6 +717,7 @@
       clearInterval(interval);releaseWake();
       $('timer').classList.add('hidden');
       $('settings').classList.remove('hidden');
+      renderExercises();
     }
 
     function togglePause(){
@@ -689,7 +748,7 @@
     document.addEventListener('visibilitychange',()=>{
       if(document.visibilityState==='visible'&&running&&!paused){
         wakeUp();
-        tick();
+        tick(true);
       }
     });
 
