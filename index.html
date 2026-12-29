@@ -126,10 +126,9 @@
         <button id="toggle" class="primary" aria-label="Pause" type="button">Ⅱ</button>
         <button id="skip" class="control" aria-label="Spring videre" type="button">⏭</button>
       </div>
-      <!-- Volume Lever / Slider -->
       <div class="vol-bar">
-        <input id="volSlider" type="range" min="0" max="100" value="85" aria-label="Lydstyrke">
-        <span id="volText">85%</span>
+        <input id="volSlider" type="range" min="0" max="100" value="90" aria-label="Lydstyrke">
+        <span id="volText">90%</span>
       </div>
     </div>
   </section>
@@ -142,7 +141,7 @@
     };
     const CFG=[['exercises','structure',1,12,1,3],['sets','structure',1,12,1,5],['prep','times',0,300,5,10],['work','times',5,600,5,45],['rest','times',0,600,5,60],['longRest','times',0,900,15,120]];
     const $=id=>document.getElementById(id);
-    const defaults={order:'straight',lang:'da',muted:false,volume:0.85};
+    const defaults={order:'straight',lang:'da',muted:false,volume:0.90};
     for(const [k,,,,,v] of CFG)defaults[k]=v;
     let S={...defaults};
     try{
@@ -156,7 +155,7 @@
     if(!['da','en'].includes(S.lang))S.lang='da';
     if(!['circuit','straight'].includes(S.order))S.order='straight';
     S.muted=Boolean(S.muted);
-    S.volume=Number.isFinite(Number(S.volume))?Math.max(0,Math.min(1,Number(S.volume))):0.85;
+    S.volume=Number.isFinite(Number(S.volume))?Math.max(0,Math.min(1,Number(S.volume))):0.90;
 
     const text=k=>I[S.lang][k];
     const save=()=>{try{localStorage.setItem('strength-tabata-v2',JSON.stringify(S))}catch{}};
@@ -261,60 +260,79 @@
     }
     $('language').onclick=()=>{S.lang=S.lang==='da'?'en':'da';save();renderSettings()};
 
-    // AUDIO ENGINE (Fixed for background radio & loudness)
-    let audio=null;
-    function initAudio(){
-      try{
-        // 'ambient' allows background radio/music to keep playing while bypassing silent switch
-        if('audioSession' in navigator) navigator.audioSession.type='ambient';
-        const AC=window.AudioContext||window.webkitAudioContext;
-        if(AC){
-          audio??=new AC();
-          if(audio.state==='suspended') audio.resume().catch(()=>{});
-          // Unlock audio on iOS with a silent buffer
-          const buf=audio.createBuffer(1,1,22050);
-          const src=audio.createBufferSource();
-          src.buffer=buf;
-          src.connect(audio.destination);
-          src.start(0);
+    // SYNTHETIC WAV GENERATOR FOR RELIABLE iOS HTML5 AUDIO OVER RADIO
+    function makeWav(notes){
+      const rate=22050;
+      const totalSec=notes.reduce((m,n)=>Math.max(m,n[2]+n[1]),0)+0.05;
+      const len=Math.floor(rate*totalSec);
+      const buf=new ArrayBuffer(44+len*2);
+      const v=new DataView(buf);
+      const str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+      str(0,'RIFF');v.setUint32(4,36+len*2,true);str(8,'WAVE');str(12,'fmt ');
+      v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+      v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+      str(36,'data');v.setUint32(40,len*2,true);
+      for(let i=0;i<len;i++){
+        const t=i/rate;
+        let sample=0;
+        for(const [freq,dur,delay,amp] of notes){
+          if(t>=delay&&t<=delay+dur){
+            const lt=t-delay;
+            const env=Math.min(1,lt/0.01)*Math.min(1,(dur-lt)/0.02);
+            // Rich square/triangle blend to cut through background radio
+            const w=Math.sin(2*Math.PI*freq*lt)+0.35*Math.sin(4*Math.PI*freq*lt);
+            sample+=w*amp*env;
+          }
         }
-      }catch{}
+        sample=Math.max(-1,Math.min(1,sample));
+        v.setInt16(44+i*2,sample*32767,true);
+      }
+      const bytes=new Uint8Array(buf);
+      let bin='';
+      for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+      return 'data:audio/wav;base64,'+btoa(bin);
     }
 
-    function tone(freq,dur=.15,delay=0,weight=1,type='triangle'){
-      if(S.muted || S.volume<=0 || !audio) return;
+    const SOUNDS={
+      prep: makeWav([[660,0.14,0,0.7],[880,0.18,0.16,0.8]]),
+      count: makeWav([[920,0.14,0,0.85]]),
+      work: makeWav([[1100,0.22,0,0.9],[1480,0.35,0.18,0.95]]),
+      rest: makeWav([[520,0.22,0,0.85],[390,0.35,0.20,0.85]]),
+      done: makeWav([[880,0.16,0,0.85],[1100,0.16,0.18,0.85],[1480,0.40,0.36,0.95]]),
+      test: makeWav([[1050,0.16,0,0.85]])
+    };
+
+    const players={};
+    for(const [k,src] of Object.entries(SOUNDS)){
+      const a=new Audio(src);
+      a.preload='auto';
+      players[k]=a;
+    }
+
+    function initAudio(){
       try{
-        if(audio.state==='suspended') audio.resume().catch(()=>{});
-        const now=audio.currentTime+delay;
-        const o=audio.createOscillator();
-        const g=audio.createGain();
-        // Scale loudness using the volume slider (up to 1.0 max gain)
-        const peak=Math.max(0.001, Math.min(1.0, S.volume * weight));
-        o.type=type;
-        o.frequency.setValueAtTime(freq,now);
-        g.gain.setValueAtTime(0.0001,now);
-        g.gain.exponentialRampToValueAtTime(peak,now+0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
-        o.connect(g).connect(audio.destination);
-        o.start(now);
-        o.stop(now+dur+0.025);
+        // 'ambient' keeps background radio playing
+        if('audioSession' in navigator) navigator.audioSession.type='ambient';
+        // Unlock all HTML5 audio players on user tap
+        for(const a of Object.values(players)){
+          if(a.paused){
+            a.volume=0;
+            a.play().then(()=>{a.pause();a.currentTime=0}).catch(()=>{});
+          }
+        }
       }catch{}
     }
 
     function cue(kind){
       if(S.muted || S.volume<=0) return;
-      if(kind==='count') tone(920, .14, 0, .85, 'triangle');
-      else if(kind==='work'){
-        tone(1100, .48, 0, 1.0, 'triangle');
-        tone(1650, .25, .08, .75, 'sine');
-      }
-      else if(kind==='rest') tone(440, .45, 0, .95, 'triangle');
-      else if(kind==='done'){
-        tone(880, .18, 0, .9, 'triangle');
-        tone(1100, .18, .22, .9, 'triangle');
-        tone(1480, .40, .44, 1.0, 'triangle');
-      }
-      else if(kind==='test') tone(1050, .16, 0, .85, 'triangle');
+      const a=players[kind];
+      if(!a) return;
+      try{
+        a.pause();
+        a.currentTime=0;
+        a.volume=Math.max(0,Math.min(1,S.volume));
+        a.play().catch(()=>{});
+      }catch{}
     }
 
     const speaker='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6a9 9 0 0 1 0 12"/></svg>';
@@ -338,12 +356,11 @@
     $('sound').onclick=()=>{
       if(S.muted || S.volume <= 0){
         S.muted = false;
-        if(S.volume <= 0) S.volume = 0.85;
+        if(S.volume <= 0) S.volume = 0.90;
       } else {
         S.muted = true;
       }
       save();
-      initAudio();
       updateSoundUI();
       if(!S.muted) cue('test');
     };
@@ -353,7 +370,6 @@
       S.volume = val;
       S.muted = (val === 0);
       save();
-      initAudio();
       updateSoundUI();
     };
     $('volSlider').onchange=()=>{
@@ -388,7 +404,8 @@
       $('nextDetail').textContent=text('set')+' '+job.set+' / '+S.sets;
       $('nextLabel').textContent=p.kind==='work'?'':text('next');
       if(announce){
-        if(p.kind==='work')cue('work');
+        if(p.kind==='prep')cue('prep');
+        else if(p.kind==='work')cue('work');
         else if(p.kind==='rest')cue('rest');
       }
     }
@@ -432,7 +449,7 @@
       $('settings').classList.add('hidden');
       $('timer').classList.remove('hidden');
       $('paused').textContent='';
-      enter(Date.now(),false);
+      enter(Date.now(),true);
       draw(phases[0].secs*1000,false);
       buttonIcon();
       updateSoundUI();
@@ -491,7 +508,6 @@
     document.addEventListener('visibilitychange',()=>{
       if(document.visibilityState==='visible'&&running&&!paused){
         wakeUp();
-        if(audio?.state==='suspended')audio.resume().catch(()=>{});
         tick();
       }
     });
